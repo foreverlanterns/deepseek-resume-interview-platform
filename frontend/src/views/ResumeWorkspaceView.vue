@@ -62,6 +62,17 @@ function buildTextDiff(base: string, next: string): TextDiff | null {
 const summaryDiff = computed(() =>
   buildTextDiff(store.current?.effective_data?.summary ?? '', form.value.summary),
 )
+
+const currentSnapshot = computed(() => {
+  const data = store.current?.effective_data
+  return data ? JSON.stringify(toParsedResumePayload(toParsedResumeForm(data))) : ''
+})
+
+const formSnapshot = computed(() => JSON.stringify(toParsedResumePayload(form.value)))
+
+const hasChanges = computed(
+  () => Boolean(currentSnapshot.value) && formSnapshot.value !== currentSnapshot.value,
+)
 const canParse = computed(
   () => resume.value?.status === 'extracted' && (resume.value?.text_length ?? 0) > 0,
 )
@@ -206,7 +217,7 @@ function validateForm(value: ParsedResumeForm): string | null {
 }
 
 async function saveCorrection(): Promise<void> {
-  if (!hasData.value || !current.value) {
+  if (!hasData.value || !current.value || !hasChanges.value) {
     return
   }
   const validation = validateForm(form.value)
@@ -384,7 +395,12 @@ onMounted(() => {
 {{ current?.status === 'corrected' ? '人工校正' : 'AI 解析' }}
               </span>
             </div>
-            <el-button type="primary" :loading="store.saving" @click="saveCorrection">
+            <el-button
+              type="primary"
+              :loading="store.saving"
+              :disabled="!hasChanges"
+              @click="saveCorrection"
+            >
               保存为新版本
             </el-button>
           </div>
@@ -724,7 +740,12 @@ onMounted(() => {
           </el-card>
 
           <div class="editor-footer">
-            <el-button type="primary" :loading="store.saving" @click="saveCorrection">
+            <el-button
+              type="primary"
+              :loading="store.saving"
+              :disabled="!hasChanges"
+              @click="saveCorrection"
+            >
               保存为新版本
             </el-button>
             <span>保存后会生成新版本，历史版本不会被覆盖。</span>
