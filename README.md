@@ -117,6 +117,8 @@ docker compose --env-file .env.docker up -d --build
 
 - `docs/智能简历诊断与面试模拟平台_项目计划书.docx`
 - `docs/智能简历诊断与面试模拟平台_开题报告.docx`
+- `docs/2027届毕业设计任务书_智能简历诊断与面试模拟平台.docx`
+- `docs/2027届毕业设计开题报告_智能简历诊断与面试模拟平台.docx`
 - `docs/开发同步记录.md`
 - `docs/部署说明.md`
 - `docs/测试报告.md`
